@@ -1,0 +1,137 @@
+<div class="rdv-container">
+  <div class="page-header">
+    <h1>Mes Rendez-vous</h1>
+    <p>Gérez vos consultations</p>
+  </div>
+
+  <!-- Filtres -->
+  <mat-card class="filters-card">
+    <div class="filters-row">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Rechercher un patient</mat-label>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Nom du patient...">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Filtrer par statut</mat-label>
+        <mat-select [(ngModel)]="selectedStatut" (selectionChange)="filterByStatut()">
+          <mat-option *ngFor="let option of statutOptions" [value]="option.value">
+            {{ option.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </mat-card>
+
+  <!-- Tableau des RDV -->
+  <mat-card class="table-card">
+    <div class="loading-container" *ngIf="isLoading">
+      <mat-spinner></mat-spinner>
+      <p>Chargement des rendez-vous...</p>
+    </div>
+
+    <div class="table-container" *ngIf="!isLoading">
+      <table mat-table [dataSource]="dataSource" matSort class="rdv-table">
+        
+        <!-- Colonne Date/Heure -->
+        <ng-container matColumnDef="date_heure">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Date & Heure</th>
+          <td mat-cell *matCellDef="let rdv">
+            <div class="date-cell">
+              <div class="date">{{ rdv.date_heure | date:'dd/MM/yyyy' }}</div>
+              <div class="time">{{ rdv.date_heure | date:'HH:mm' }}</div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Patient -->
+        <ng-container matColumnDef="patient">
+          <th mat-header-cell *matHeaderCellDef>Patient</th>
+          <td mat-cell *matCellDef="let rdv">
+            <div class="patient-cell">
+              <div class="patient-name">{{ getPatientName(rdv) }}</div>
+              <div class="patient-contact" *ngIf="rdv.patient?.user?.telephone">
+                <mat-icon>phone</mat-icon>
+                {{ rdv.patient.user.telephone }}
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Motif -->
+        <ng-container matColumnDef="motif">
+          <th mat-header-cell *matHeaderCellDef>Motif</th>
+          <td mat-cell *matCellDef="let rdv">
+            {{ rdv.motif || 'Consultation générale' }}
+          </td>
+        </ng-container>
+
+        <!-- Colonne Montant -->
+        <ng-container matColumnDef="montant">
+          <th mat-header-cell *matHeaderCellDef>Montant</th>
+          <td mat-cell *matCellDef="let rdv">
+            <div class="montant-cell">
+              {{ rdv.montant | number:'1.0-0' }} FCFA
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Statut RDV -->
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef>Statut RDV</th>
+          <td mat-cell *matCellDef="let rdv">
+            <span class="status-badge" [ngClass]="getStatutBadgeClass(rdv.statut)">
+              {{ rdv.statut | titlecase }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Statut Paiement -->
+        <ng-container matColumnDef="statut_paiement">
+          <th mat-header-cell *matHeaderCellDef>Paiement</th>
+          <td mat-cell *matCellDef="let rdv">
+            <span class="status-badge" [ngClass]="getPaiementBadgeClass(rdv.statut_paiement)">
+              {{ rdv.statut_paiement | titlecase }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let rdv">
+            <div class="actions-cell">
+              <button mat-icon-button 
+                      color="primary"
+                      *ngIf="rdv.statut === 'en_attente'"
+                      (click)="confirmerRdv(rdv)"
+                      title="Confirmer le RDV">
+                <mat-icon>check_circle</mat-icon>
+              </button>
+              
+              <button mat-icon-button 
+                      color="warn"
+                      *ngIf="rdv.statut === 'en_attente' || rdv.statut === 'confirme'"
+                      (click)="annulerRdv(rdv)"
+                      title="Annuler le RDV">
+                <mat-icon>cancel</mat-icon>
+              </button>
+              
+              <button mat-icon-button 
+                      color="accent"
+                      title="Voir détails">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+    </div>
+  </mat-card>
+</div>

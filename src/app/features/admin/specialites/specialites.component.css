@@ -1,0 +1,222 @@
+.specialites-container {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.header-content h1 {
+  margin: 0 0 8px 0;
+  color: #333;
+  font-size: 2rem;
+}
+
+.header-content p {
+  margin: 0;
+  color: #666;
+  font-size: 1.1rem;
+}
+
+.content-layout {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.form-card {
+  border-radius: 12px;
+  position: sticky;
+  top: 20px;
+}
+
+.specialite-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.nom-field {
+  flex: 2;
+}
+
+.icone-field {
+  flex: 1;
+}
+
+.icone-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.prix-field {
+  flex: 1;
+}
+
+.active-toggle {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding-top: 16px;
+}
+
+.list-card {
+  border-radius: 12px;
+}
+
+.search-field {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+}
+
+.loading-container p {
+  margin-top: 16px;
+  color: #666;
+}
+
+.table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.specialites-table {
+  width: 100%;
+}
+
+.icone-column {
+  width: 60px;
+  text-align: center;
+}
+
+.specialite-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  color: #3f51b5;
+}
+
+.specialite-nom strong {
+  color: #333;
+  font-weight: 500;
+}
+
+.specialite-description {
+  color: #666;
+  font-size: 0.9rem;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prix-cell {
+  font-weight: 500;
+  color: #4caf50;
+}
+
+.no-medecins {
+  color: #999;
+  font-style: italic;
+}
+
+.actions-column {
+  width: 100px;
+  text-align: center;
+}
+
+.actions-buttons {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+
+.inactive-row {
+  opacity: 0.6;
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+.no-data {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.no-data mat-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  color: #ddd;
+  margin-bottom: 16px;
+}
+
+.no-data h3 {
+  margin: 0 0 8px 0;
+}
+
+.no-data p {
+  margin: 0;
+}
+
+@media (max-width: 1200px) {
+  .content-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  
+  .form-card {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .specialites-container {
+    padding: 16px;
+  }
+  
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+  
+  .nom-field,
+  .icone-field,
+  .prix-field {
+    width: 100%;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .table-container {
+    font-size: 0.9rem;
+  }}

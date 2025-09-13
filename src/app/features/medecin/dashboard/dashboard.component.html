@@ -1,0 +1,218 @@
+<div class="dashboard-container">
+  <!-- En-tête de bienvenue -->
+  <div class="welcome-section">
+    <div class="welcome-content">
+      <h1>Bonjour {{ getUserName() }} !</h1>
+      <p>{{ medecin?.specialite?.nom || 'Médecin' }} - {{ medecin?.cabinet_nom || 'Cabinet médical' }}</p>
+    </div>
+    <div class="welcome-actions">
+      <mat-slide-toggle 
+        [checked]="medecin?.disponible"
+        (change)="toggleDisponibilite()"
+        color="accent">
+        {{ medecin?.disponible ? 'Disponible' : 'Indisponible' }}
+      </mat-slide-toggle>
+      <button mat-raised-button color="primary" (click)="navigateToRdvList()">
+        <mat-icon>event</mat-icon>
+        Mes Rendez-vous
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="stats-grid" *ngIf="!isLoading">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon color="primary">event</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ statistiques.total_rdv || 0 }}</h3>
+          <p>Total Rendez-vous</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon color="accent">check_circle</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ statistiques.rdv_confirmes || 0 }}</h3>
+          <p>RDV Confirmés</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon color="primary">calendar_today</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ statistiques.rdv_ce_mois || 0 }}</h3>
+          <p>RDV ce mois</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-icon">
+          <mat-icon color="warn">account_balance_wallet</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ (statistiques.revenus_mois || 0) | number:'1.0-0' }} F</h3>
+          <p>Revenus ce mois</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- RDV en attente de validation -->
+  <mat-card class="rdv-attente-card" *ngIf="rdvEnAttente.length > 0">
+    <mat-card-header>
+      <div mat-card-avatar class="attente-avatar">
+        <mat-icon>schedule</mat-icon>
+      </div>
+      <mat-card-title>Rendez-vous en Attente</mat-card-title>
+      <mat-card-subtitle>{{ rdvEnAttente.length }} demande(s) à valider</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="rdv-list">
+        <div *ngFor="let rdv of rdvEnAttente" class="rdv-item">
+          <div class="rdv-date">
+            <span class="day">{{ rdv.date_heure | date:'dd' }}</span>
+            <span class="month">{{ rdv.date_heure | date:'MMM':'fr' }}</span>
+            <span class="time">{{ rdv.date_heure | date:'HH:mm' }}</span>
+          </div>
+          <div class="rdv-details">
+            <h4>{{ rdv.patient?.user?.prenom }} {{ rdv.patient?.user?.nom }}</h4>
+            <p>{{ rdv.motif || 'Consultation' }}</p>
+            <span class="rdv-price">{{ rdv.montant | number:'1.0-0' }} FCFA</span>
+          </div>
+          <div class="rdv-actions">
+            <button mat-icon-button 
+                    color="primary" 
+                    (click)="confirmerRdv(rdv)"
+                    title="Confirmer">
+              <mat-icon>check_circle</mat-icon>
+            </button>
+            <button mat-icon-button 
+                    color="warn" 
+                    (click)="annulerRdv(rdv)"
+                    title="Refuser">
+              <mat-icon>cancel</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button mat-button color="primary" (click)="navigateToRdvList()">
+        Voir tous les rendez-vous
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <!-- Prochains RDV confirmés -->
+  <mat-card class="prochains-rdv-card" *ngIf="prochainRdv.length > 0">
+    <mat-card-header>
+      <mat-card-title>Prochains Rendez-vous</mat-card-title>
+      <mat-card-subtitle>Vos consultations à venir</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div class="rdv-list">
+        <div *ngFor="let rdv of prochainRdv" class="rdv-item confirmed">
+          <div class="rdv-date">
+            <span class="day">{{ rdv.date_heure | date:'dd' }}</span>
+            <span class="month">{{ rdv.date_heure | date:'MMM':'fr' }}</span>
+            <span class="time">{{ rdv.date_heure | date:'HH:mm' }}</span>
+          </div>
+          <div class="rdv-details">
+            <h4>{{ rdv.patient?.user?.prenom }} {{ rdv.patient?.user?.nom }}</h4>
+            <p>{{ rdv.motif || 'Consultation' }}</p>
+            <div class="rdv-contact" *ngIf="rdv.patient?.user?.telephone">
+              <mat-icon>phone</mat-icon>
+              <span>{{ rdv.patient.user.telephone }}</span>
+            </div>
+          </div>
+          <div class="rdv-status">
+            <span class="status-badge statut-confirme">Confirmé</span>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Informations du cabinet -->
+  <div class="info-grid">
+    <mat-card class="profile-card">
+      <mat-card-header>
+        <mat-card-title>Mon Profil</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="profile-info">
+          <div class="info-item">
+            <mat-icon>local_hospital</mat-icon>
+            <span>{{ medecin?.specialite?.nom }}</span>
+          </div>
+          <div class="info-item">
+            <mat-icon>work</mat-icon>
+            <span>{{ medecin?.experience_annees }} ans d'expérience</span>
+          </div>
+          <div class="info-item">
+            <mat-icon>badge</mat-icon>
+            <span>N° Ordre: {{ medecin?.numero_ordre }}</span>
+          </div>
+          <div class="info-item">
+            <mat-icon>attach_money</mat-icon>
+            <span>{{ medecin?.prix_consultation | number:'1.0-0' }} FCFA / consultation</span>
+          </div>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-button color="primary">
+          <mat-icon>edit</mat-icon>
+          Modifier mon profil
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="actions-card">
+      <mat-card-header>
+        <mat-card-title>Actions Rapides</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="quick-actions">
+          <button mat-stroked-button (click)="navigateToDisponibilites()">
+            <mat-icon>schedule</mat-icon>
+            Gérer mes disponibilités
+          </button>
+          <button mat-stroked-button (click)="navigateToRdvList()">
+            <mat-icon>event_note</mat-icon>
+            Tous mes RDV
+          </button>
+          <button mat-stroked-button>
+            <mat-icon>bar_chart</mat-icon>
+            Statistiques détaillées
+          </button>
+          <button mat-stroked-button>
+            <mat-icon>chat</mat-icon>
+            Chat IA
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Loader -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Chargement de vos informations...</p>
+  </div>
+</div>

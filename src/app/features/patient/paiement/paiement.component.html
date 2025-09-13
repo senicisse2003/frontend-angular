@@ -1,0 +1,117 @@
+<div class="paiement-container">
+  <div class="page-header">
+    <h1>Paiement Sécurisé</h1>
+    <p>Finalisez votre rendez-vous</p>
+  </div>
+
+  <div class="paiement-content" *ngIf="rdv && !isLoading">
+    
+    <!-- Récapitulatif du RDV -->
+    <mat-card class="rdv-summary">
+      <mat-card-header>
+        <mat-card-title>Récapitulatif du Rendez-vous</mat-card-title>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <div class="summary-details">
+          <div class="summary-item">
+            <mat-icon>person</mat-icon>
+            <div>
+              <strong>{{ getMedecinName() }}</strong>
+              <p>{{ rdv.medecin?.specialite?.nom }}</p>
+            </div>
+          </div>
+          
+          <div class="summary-item">
+            <mat-icon>schedule</mat-icon>
+            <div>
+              <strong>{{ rdv.date_heure | date:'EEEE d MMMM y':'fr' }}</strong>
+              <p>{{ rdv.date_heure | date:'HH:mm' }}</p>
+            </div>
+          </div>
+          
+          <div class="summary-item" *ngIf="rdv.motif">
+            <mat-icon>notes</mat-icon>
+            <div>
+              <strong>Motif</strong>
+              <p>{{ rdv.motif }}</p>
+            </div>
+          </div>
+          
+          <div class="summary-item total">
+            <mat-icon>account_balance_wallet</mat-icon>
+            <div>
+              <strong>Total à payer</strong>
+              <p class="amount">{{ rdv.montant | number:'1.0-0' }} FCFA</p>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Formulaire de paiement -->
+    <mat-card class="payment-form">
+      <mat-card-header>
+        <div mat-card-avatar class="payment-avatar">
+          <mat-icon>credit_card</mat-icon>
+        </div>
+        <mat-card-title>Informations de Paiement</mat-card-title>
+        <mat-card-subtitle>Paiement sécurisé par Stripe</mat-card-subtitle>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <form [formGroup]="paiementForm" (ngSubmit)="onSubmit()">
+          
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nom du titulaire de la carte</mat-label>
+            <input matInput 
+                   formControlName="cardholderName"
+                   placeholder="Votre nom complet">
+            <mat-error *ngIf="paiementForm.get('cardholderName')?.hasError('required')">
+              Le nom du titulaire est obligatoire
+            </mat-error>
+          </mat-form-field>
+
+          <div class="card-section">
+            <label class="card-label">Informations de la carte</label>
+            <div id="card-element" class="card-element">
+              <!-- Stripe Elements will create form elements here -->
+            </div>
+            <div id="card-errors" class="card-errors" role="alert"></div>
+          </div>
+
+          <div class="security-info">
+            <mat-icon>security</mat-icon>
+            <div>
+              <strong>Paiement 100% sécurisé</strong>
+              <p>Vos informations de paiement sont chiffrées et sécurisées par Stripe.</p>
+            </div>
+          </div>
+
+          <div class="payment-actions">
+            <button mat-button 
+                    type="button" 
+                    (click)="retourHistorique()">
+              Annuler
+            </button>
+            
+            <button mat-raised-button 
+                    color="primary" 
+                    type="submit"
+                    [disabled]="!paiementForm.valid || isLoading">
+              <mat-icon *ngIf="isLoading">refresh</mat-icon>
+              <span *ngIf="!isLoading">Payer {{ rdv.montant | number:'1.0-0' }} FCFA</span>
+              <span *ngIf="isLoading">Traitement en cours...</span>
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Loader -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Chargement...</p>
+  </div>
+</div>

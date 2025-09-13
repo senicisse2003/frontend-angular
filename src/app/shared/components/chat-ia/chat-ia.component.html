@@ -1,0 +1,69 @@
+<!-- Chat Button -->
+<button mat-fab 
+        class="chat-fab" 
+        color="accent" 
+        (click)="toggleChat()"
+        *ngIf="!isOpen">
+  <mat-icon>chat</mat-icon>
+</button>
+
+<!-- Chat Window -->
+<div class="chat-container" [class.open]="isOpen">
+  <div class="chat-header">
+    <div class="header-content">
+      <mat-icon>smart_toy</mat-icon>
+      <span>Assistant IA</span>
+    </div>
+    <div class="header-actions">
+      <button mat-icon-button (click)="clearChat()" title="Effacer la conversation">
+        <mat-icon>refresh</mat-icon>
+      </button>
+      <button mat-icon-button (click)="toggleChat()" title="Fermer">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <div class="chat-messages" #messagesContainer>
+    <div *ngFor="let message of messages" 
+         class="message" 
+         [class.user]="message.isUser"
+         [class.bot]="!message.isUser">
+      
+      <div class="message-content">
+        <div class="message-text">
+          {{ message.isUser ? message.message : message.reponse }}
+        </div>
+        <div class="message-time">
+          {{ message.timestamp | date:'HH:mm' }}
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" class="message bot">
+      <div class="message-content">
+        <div class="typing-indicator">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input">
+    <mat-form-field appearance="outline" class="message-input">
+      <input matInput 
+             [(ngModel)]="currentMessage" 
+             placeholder="Tapez votre message..."
+             (keyup.enter)="sendMessage()"
+             [disabled]="isLoading">
+    </mat-form-field>
+    <button mat-icon-button 
+            color="primary" 
+            (click)="sendMessage()"
+            [disabled]="!currentMessage.trim() || isLoading">
+      <mat-icon>send</mat-icon>
+    </button>
+  </div>
+</div>

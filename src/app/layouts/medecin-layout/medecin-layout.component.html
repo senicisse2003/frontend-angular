@@ -1,0 +1,25 @@
+<div class="layout-container">
+  <app-header 
+    title="Espace Médecin" 
+    (menuToggle)="toggleSidenav()">
+  </app-header>
+
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav 
+      #drawer 
+      class="sidenav" 
+      [mode]="(isHandset$ | async) ? 'over' : 'side'"
+      [opened]="sidenavOpened"
+      [fixedInViewport]="true"
+      [fixedTopGap]="64">
+      <app-sidebar [isOpen]="sidenavOpened"></app-sidebar>
+    </mat-sidenav>
+    
+    <mat-sidenav-content class="main-content">
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+
+  <!-- Chat IA flottant -->
+  <app-chat-ia></app-chat-ia>
+</div>

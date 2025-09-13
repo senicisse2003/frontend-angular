@@ -1,0 +1,525 @@
+.search-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.search-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.search-header h1 {
+  margin: 0 0 8px 0;
+  color: #333;
+  font-size: 2.2rem;
+  font-weight: 600;
+}
+
+.search-header p {
+  margin: 0;
+  color: #666;
+  font-size: 1.2rem;
+}
+
+.search-main-card {
+  border-radius: 16px;
+  margin-bottom: 32px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.search-main {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.search-field {
+  flex: 1;
+}
+
+.filter-toggle {
+  background: #f5f5f5;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.filter-toggle.active {
+  background: #3f51b5;
+  color: white;
+}
+
+.advanced-filters {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e0e0e0;
+  overflow: hidden;
+}
+
+.filters-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.filters-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.filter-field {
+  width: 100%;
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.results-section {
+  margin-top: 32px;
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.results-count h3 {
+  margin: 0 0 4px 0;
+  color: #333;
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.results-count p {
+  margin: 0;
+  color: #666;
+  font-style: italic;
+}
+
+.sort-field {
+  min-width: 180px;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+}
+
+.loading-container p {
+  margin-top: 16px;
+  color: #666;
+  font-size: 1.1rem;
+}
+
+.medecins-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.medecin-card {
+  border-radius: 16px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: linear-gradient(white, white) padding-box,
+              linear-gradient(135deg, #667eea, #764ba2) border-box;
+}
+
+.medecin-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+  border-color: #3f51b5;
+}
+
+.medecin-header {
+  padding: 20px 20px 16px 20px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.medecin-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.medecin-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.medecin-name {
+  color: #333;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.medecin-specialite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #3f51b5;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+.medecin-specialite mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.medecin-content {
+  padding: 20px !important;
+}
+
+.medecin-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #555;
+  font-size: 0.95rem;
+}
+
+.info-item mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #3f51b5;
+}
+
+.medecin-prix {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.prix-consultation {
+  text-align: center;
+}
+
+.prix {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #4caf50;
+  line-height: 1;
+}
+
+.prix-label {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 2px;
+}
+
+.disponibilite {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.disponibilite mat-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.disponibilite mat-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  padding: 4px 8px;
+}
+
+.chip-disponible {
+  background: rgba(76, 175, 80, 0.1);
+  color: #2e7d32;
+}
+
+.chip-indisponible {
+  background: rgba(244, 67, 54, 0.1);
+  color: #c62828;
+}
+
+.chip-paiement {
+  background: rgba(63, 81, 181, 0.1);
+  color: #3f51b5;
+}
+
+.medecin-rating {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #fff3e0;
+  border-radius: 8px;
+  border-left: 4px solid #ff9800;
+}
+
+.rating-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.star {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: #ddd;
+  transition: color 0.2s ease;
+}
+
+.star.filled {
+  color: #ffc107;
+}
+
+.rating-text {
+  font-size: 0.9rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.medecin-presentation {
+  margin-bottom: 16px;
+  padding: 12px;
+  background: rgba(63, 81, 181, 0.04);
+  border-radius: 8px;
+  border-left: 3px solid #3f51b5;
+}
+
+.medecin-presentation p {
+  margin: 0;
+  color: #555;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.prochaine-dispo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4caf50;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 12px;
+  background: rgba(76, 175, 80, 0.08);
+  border-radius: 8px;
+  border: 1px solid rgba(76, 175, 80, 0.2);
+}
+
+.prochaine-dispo mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.medecin-actions {
+  padding: 16px 20px 20px 20px !important;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  background: #fafafa;
+  border-top: 1px solid #e0e0e0;
+}
+
+.rdv-button {
+  min-width: 140px;
+  height: 40px;
+  font-weight: 600;
+}
+
+.rdv-button[disabled] {
+  background: #f5f5f5;
+  color: #999;
+}
+
+.no-results {
+  text-align: center;
+  padding: 80px 20px;
+  color: #666;
+}
+
+.no-results mat-icon {
+  font-size: 80px;
+  width: 80px;
+  height: 80px;
+  color: #ddd;
+  margin-bottom: 24px;
+}
+
+.no-results h3 {
+  margin: 0 0 16px 0;
+  color: #555;
+  font-size: 1.5rem;
+}
+
+.no-results > p {
+  margin: 0 0 24px 0;
+  font-size: 1.1rem;
+}
+
+.no-results-suggestions {
+  text-align: left;
+  max-width: 400px;
+  margin: 0 auto 32px auto;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #3f51b5;
+}
+
+.no-results-suggestions p {
+  margin: 0 0 12px 0;
+  font-weight: 500;
+  color: #333;
+}
+
+.no-results-suggestions ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #666;
+}
+
+.no-results-suggestions li {
+  margin-bottom: 8px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+/* Animations */
+@keyframes slideToggle {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 300px;
+    opacity: 1;
+  }
+}
+
+@keyframes cardAnimation {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Media Queries */
+@media (max-width: 768px) {
+  .search-container {
+    padding: 16px;
+  }
+  
+  .search-header h1 {
+    font-size: 1.8rem;
+  }
+  
+  .search-header p {
+    font-size: 1rem;
+  }
+  
+  .search-main {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .filter-toggle {
+    align-self: flex-end;
+  }
+  
+  .filters-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .results-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .medecins-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .medecin-prix {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+  
+  .disponibilite {
+    justify-content: center;
+  }
+  
+  .medecin-actions {
+    flex-direction: column;
+  }
+  
+  .no-results-suggestions {
+    text-align: center;
+  }
+  
+  .no-results-suggestions ul {
+    text-align: left;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-main-card {
+    padding: 16px;
+  }
+  
+  .medecin-card {
+    margin: 0 -8px;
+  }
+  
+  .medecin-header, .medecin-content, .medecin-actions {
+    padding: 16px !important;
+  }
+  
+  .info-item {
+    font-size: 0.9rem;
+  }
+  
+  .prix {
+    font-size: 1.2rem;
+  }
+}

@@ -1,0 +1,56 @@
+<mat-toolbar color="primary" class="header-toolbar">
+  <button mat-icon-button (click)="toggleMenu()" class="menu-button">
+    <mat-icon>menu</mat-icon>
+  </button>
+  
+  <span class="title">{{ title }}</span>
+  
+  <span class="spacer"></span>
+  
+  <div class="user-info" *ngIf="user">
+    <span class="username">{{ getUserName() }}</span>
+    <span class="role-badge" [ngClass]="getUserRole()">{{ getUserRole() | titlecase }}</span>
+    
+    <button mat-icon-button [matMenuTriggerFor]="userMenu">
+      <mat-icon>account_circle</mat-icon>
+    </button>
+    
+    <mat-menu #userMenu="matMenu">
+      <div class="user-profile-menu">
+        <div class="profile-header">
+          <div class="profile-avatar">
+            {{ user.prenom.charAt(0) }}{{ user.nom.charAt(0) }}
+          </div>
+          <div class="profile-info">
+            <h4>{{ getUserName() }}</h4>
+            <p>{{ user.email }}</p>
+          </div>
+        </div>
+        
+        <mat-divider></mat-divider>
+        
+        <button mat-menu-item (click)="onProfile()">
+          <mat-icon>person</mat-icon>
+          <span>Mon Profil</span>
+        </button>
+        
+        <button mat-menu-item (click)="onSettings()">
+          <mat-icon>settings</mat-icon>
+          <span>Paramètres</span>
+        </button>
+        
+        <mat-divider></mat-divider>
+        
+        <button mat-menu-item (click)="logout()" class="logout-menu-item">
+          <mat-icon>exit_to_app</mat-icon>
+          <span>Déconnexion</span>
+        </button>
+      </div>
+    </mat-menu>
+  </div>
+  
+  <!-- Si pas d'utilisateur connecté -->
+  <div *ngIf="!user" class="login-actions">
+    <button mat-button routerLink="/login">Connexion</button>
+  </div>
+</mat-toolbar>

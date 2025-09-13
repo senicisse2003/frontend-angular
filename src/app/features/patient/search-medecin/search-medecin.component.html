@@ -1,0 +1,188 @@
+<div class="search-container">
+  <div class="search-header">
+    <h1>Trouver un Médecin</h1>
+    <p>Recherchez le professionnel de santé qui vous convient</p>
+  </div>
+
+  <!-- Barre de recherche principale -->
+  <mat-card class="search-main-card">
+    <mat-card-content>
+      <div class="search-main">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher un médecin</mat-label>
+          <input matInput 
+                 formControlName="search" 
+                 placeholder="Nom, spécialité, ville...">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <button mat-icon-button 
+                (click)="toggleFilters()"
+                class="filter-toggle">
+          <mat-icon>tune</mat-icon>
+        </button>
+      </div>
+
+      <!-- Filtres avancés -->
+      <div class="advanced-filters" *ngIf="showFilters">
+        <form [formGroup]="searchForm" class="filters-form">
+          <div class="filters-row">
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Spécialité</mat-label>
+              <mat-select formControlName="specialite_id" (selectionChange)="onFilterChange()">
+                <mat-option value="">Toutes les spécialités</mat-option>
+                <mat-option *ngFor="let specialite of specialites" [value]="specialite.id">
+                  {{ specialite.nom }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Ville</mat-label>
+              <input matInput 
+                     formControlName="ville" 
+                     (input)="onFilterChange()"
+                     placeholder="Dakar, Thiès...">
+              <mat-icon matSuffix>location_on</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <div class="filter-actions">
+            <button mat-button type="button" (click)="clearFilters()">
+              <mat-icon>clear</mat-icon>
+              Effacer les filtres
+            </button>
+          </div>
+        </form>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Résultats -->
+  <div class="results-section">
+    <div class="results-header" *ngIf="!isLoading">
+      <div class="results-count">
+        <h3>{{ totalResults }} médecin(s) trouvé(s)</h3>
+      </div>
+    </div>
+
+    <!-- Loader -->
+    <div class="loading-container" *ngIf="isLoading">
+      <mat-spinner></mat-spinner>
+      <p>Recherche en cours...</p>
+    </div>
+
+    <!-- Liste des médecins -->
+    <div class="medecins-grid" *ngIf="!isLoading && medecins.length > 0">
+      <mat-card *ngFor="let medecin of medecins" class="medecin-card">
+        <!-- En-tête du médecin -->
+        <mat-card-header class="medecin-header">
+          <div mat-card-avatar class="medecin-avatar">
+            <mat-icon>person</mat-icon>
+          </div>
+          
+          <mat-card-title class="medecin-name">
+            Dr. {{ medecin.user?.prenom }} {{ medecin.user?.nom }}
+          </mat-card-title>
+          
+          <mat-card-subtitle class="medecin-specialite">
+            {{ medecin.specialite?.nom }}
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content class="medecin-content">
+          <!-- Informations principales -->
+          <div class="medecin-info">
+            <div class="info-item" *ngIf="medecin.experience_annees">
+              <mat-icon>work_history</mat-icon>
+              <span>{{ medecin.experience_annees }} ans d'expérience</span>
+            </div>
+
+            <div class="info-item" *ngIf="medecin.cabinet_nom">
+              <mat-icon>domain</mat-icon>
+              <span>{{ medecin.cabinet_nom }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="medecin.cabinet_adresse">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ medecin.cabinet_adresse }}</span>
+            </div>
+
+            <div class="info-item" *ngIf="medecin.user?.telephone">
+              <mat-icon>phone</mat-icon>
+              <span>{{ medecin.user?.telephone }}</span>
+            </div>
+          </div>
+
+          <!-- Prix -->
+          <div class="medecin-prix">
+            <div class="prix-consultation">
+              <span class="prix">{{ medecin.prix_consultation | number:'1.0-0' }} FCFA</span>
+              <span class="prix-label">la consultation</span>
+            </div>
+          </div>
+
+          <!-- Évaluation -->
+          <div class="medecin-rating">
+            <div class="rating-stars">
+              <mat-icon class="star filled">star</mat-icon>
+              <mat-icon class="star filled">star</mat-icon>
+              <mat-icon class="star filled">star</mat-icon>
+              <mat-icon class="star filled">star</mat-icon>
+              <mat-icon class="star">star</mat-icon>
+            </div>
+            <span class="rating-text">4.5/5 ({{ medecin.id * 3 + 12 }} avis)</span>
+          </div>
+
+          <!-- Présentation -->
+          <div class="medecin-presentation" *ngIf="medecin.presentation">
+            <p>{{ medecin.presentation }}</p>
+          </div>
+        </mat-card-content>
+
+        <!-- Actions -->
+        <mat-card-actions class="medecin-actions">
+          <button mat-button 
+                  color="primary" 
+                  (click)="voirProfil(medecin)">
+            <mat-icon>info</mat-icon>
+            Voir le profil
+          </button>
+          
+          <button mat-raised-button 
+                  color="primary" 
+                  (click)="prendreRdv(medecin)"
+                  [disabled]="!medecin.disponible"
+                  class="rdv-button">
+            <mat-icon>event</mat-icon>
+            <span *ngIf="medecin.disponible">Prendre RDV</span>
+            <span *ngIf="!medecin.disponible">Indisponible</span>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- Aucun résultat -->
+    <div class="no-results" *ngIf="!isLoading && medecins.length === 0">
+      <mat-icon>search_off</mat-icon>
+      <h3>Aucun médecin trouvé</h3>
+      <p>Aucun médecin ne correspond à vos critères de recherche.</p>
+      <button mat-raised-button color="primary" (click)="clearFilters()">
+        <mat-icon>refresh</mat-icon>
+        Réinitialiser la recherche
+      </button>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="!isLoading && medecins.length > 0 && totalPages > 1">
+      <mat-paginator
+        [length]="totalResults"
+        [pageSize]="12"
+        [pageIndex]="currentPage - 1"
+        [pageSizeOptions]="[12, 24, 48]"
+        (page)="onPageChange($event.pageIndex + 1)"
+        showFirstLastButtons>
+      </mat-paginator>
+    </div>
+  </div>
+</div>

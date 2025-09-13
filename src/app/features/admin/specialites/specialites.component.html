@@ -1,0 +1,215 @@
+<div class="specialites-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Gestion des Spécialités</h1>
+      <p>Administrez les spécialités médicales disponibles</p>
+    </div>
+  </div>
+
+  <div class="content-layout">
+    
+    <!-- Formulaire d'ajout/modification -->
+    <mat-card class="form-card">
+      <mat-card-header>
+        <mat-card-title>
+          {{ isEditing ? 'Modifier la spécialité' : 'Nouvelle spécialité' }}
+        </mat-card-title>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <form [formGroup]="specialiteForm" (ngSubmit)="onSubmit()" class="specialite-form">
+          
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="nom-field">
+              <mat-label>Nom de la spécialité</mat-label>
+              <input matInput formControlName="nom" placeholder="Ex: Cardiologie">
+              <mat-error *ngIf="specialiteForm.get('nom')?.hasError('required')">
+                Le nom est obligatoire
+              </mat-error>
+              <mat-error *ngIf="specialiteForm.get('nom')?.hasError('minlength')">
+                Le nom doit contenir au moins 3 caractères
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="icone-field">
+              <mat-label>Icône</mat-label>
+              <mat-select formControlName="icone">
+                <mat-option *ngFor="let icone of icones" [value]="icone.value">
+                  <div class="icone-option">
+                    <mat-icon>{{ icone.icon }}</mat-icon>
+                    <span>{{ icone.label }}</span>
+                  </div>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput 
+                      formControlName="description" 
+                      rows="3"
+                      placeholder="Description de la spécialité..."></textarea>
+          </mat-form-field>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="prix-field">
+              <mat-label>Prix consultation par défaut (FCFA)</mat-label>
+              <input matInput 
+                     type="number" 
+                     formControlName="prix_consultation"
+                     placeholder="25000">
+              <span matSuffix>FCFA</span>
+            </mat-form-field>
+
+            <div class="active-toggle">
+              <mat-slide-toggle formControlName="active" color="primary">
+                Spécialité active
+              </mat-slide-toggle>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button mat-button type="button" (click)="resetForm()" *ngIf="isEditing">
+              <mat-icon>cancel</mat-icon>
+              Annuler
+            </button>
+            
+            <button mat-raised-button 
+                    color="primary" 
+                    type="submit"
+                    [disabled]="!specialiteForm.valid">
+              <mat-icon>{{ isEditing ? 'save' : 'add' }}</mat-icon>
+              {{ isEditing ? 'Mettre à jour' : 'Créer la spécialité' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Liste des spécialités -->
+    <mat-card class="list-card">
+      <mat-card-header>
+        <mat-card-title>Liste des Spécialités</mat-card-title>
+        <mat-card-subtitle>{{ dataSource.data.length }} spécialité(s)</mat-card-subtitle>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <!-- Recherche -->
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher une spécialité</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Nom de la spécialité...">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <!-- Tableau -->
+        <div class="loading-container" *ngIf="isLoading">
+          <mat-spinner></mat-spinner>
+          <p>Chargement des spécialités...</p>
+        </div>
+
+        <div class="table-container" *ngIf="!isLoading">
+          <table mat-table [dataSource]="dataSource" matSort class="specialites-table">
+            
+            <!-- Colonne Icône -->
+            <ng-container matColumnDef="icone">
+              <th mat-header-cell *matHeaderCellDef class="icone-column">Icône</th>
+              <td mat-cell *matCellDef="let specialite" class="icone-column">
+                <mat-icon class="specialite-icon">{{ specialite.icone || 'medical_services' }}</mat-icon>
+              </td>
+            </ng-container>
+
+            <!-- Colonne Nom -->
+            <ng-container matColumnDef="nom">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Nom</th>
+              <td mat-cell *matCellDef="let specialite">
+                <div class="specialite-nom">
+                  <strong>{{ specialite.nom }}</strong>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Colonne Description -->
+            <ng-container matColumnDef="description">
+              <th mat-header-cell *matHeaderCellDef>Description</th>
+              <td mat-cell *matCellDef="let specialite">
+                <div class="specialite-description">
+                  {{ specialite.description || 'Aucune description' }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Colonne Prix -->
+            <ng-container matColumnDef="prix_consultation">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Prix par défaut</th>
+              <td mat-cell *matCellDef="let specialite">
+                <div class="prix-cell">
+                  {{ specialite.prix_consultation | number:'1.0-0' }} FCFA
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Colonne Nombre de médecins -->
+            <ng-container matColumnDef="medecins_count">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Médecins</th>
+              <td mat-cell *matCellDef="let specialite">
+                <mat-chip color="primary" selected *ngIf="specialite.medecins_count > 0">
+                  {{ specialite.medecins_count }}
+                </mat-chip>
+                <span *ngIf="specialite.medecins_count === 0" class="no-medecins">0</span>
+              </td>
+            </ng-container>
+
+            <!-- Colonne Statut -->
+            <ng-container matColumnDef="active">
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
+              <td mat-cell *matCellDef="let specialite">
+                <mat-slide-toggle 
+                  [checked]="specialite.active"
+                  (change)="toggleStatutSpecialite(specialite)"
+                  color="primary">
+                </mat-slide-toggle>
+              </td>
+            </ng-container>
+
+            <!-- Colonne Actions -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="actions-column">Actions</th>
+              <td mat-cell *matCellDef="let specialite" class="actions-column">
+                <div class="actions-buttons">
+                  <button mat-icon-button 
+                          color="primary"
+                          (click)="modifierSpecialite(specialite)"
+                          title="Modifier">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  
+                  <button mat-icon-button 
+                          color="warn"
+                          (click)="supprimerSpecialite(specialite)"
+                          [disabled]="specialite.medecins_count > 0"
+                          title="Supprimer">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+                [class.inactive-row]="!row.active"></tr>
+          </table>
+
+          <!-- Message si aucune spécialité -->
+          <div class="no-data" *ngIf="dataSource.data.length === 0">
+            <mat-icon>medical_services</mat-icon>
+            <h3>Aucune spécialité trouvée</h3>
+            <p>Commencez par créer votre première spécialité médicale.</p>
+          </div>
+
+          <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

@@ -1,0 +1,63 @@
+.header-toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.menu-button {
+  margin-right: 16px;
+}
+
+.title {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.username {
+  font-weight: 500;
+  color: white;
+}
+
+.role-badge {
+  background: rgba(255,255,255,0.2);
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.role-badge.patient {
+  background: rgba(76, 175, 80, 0.8);
+}
+
+.role-badge.medecin {
+  background: rgba(33, 150, 243, 0.8);
+}
+
+.role-badge.admin {
+  background: rgba(255, 152, 0, 0.8);
+}
+
+@media (max-width: 768px) {
+  .username {
+    display: none;
+  }
+  
+  .title {
+    font-size: 1rem;
+  }
+}

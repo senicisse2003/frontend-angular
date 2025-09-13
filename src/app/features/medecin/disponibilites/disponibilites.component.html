@@ -1,0 +1,179 @@
+<div class="disponibilites-container">
+  <div class="page-header">
+    <h1>Mes Disponibilités</h1>
+    <p>Gérez vos horaires de travail et créneaux de consultation</p>
+  </div>
+
+  <!-- Loader -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Chargement de vos disponibilités...</p>
+  </div>
+
+  <div class="disponibilites-content" *ngIf="!isLoading">
+    <form [formGroup]="disponibilitesForm" (ngSubmit)="onSubmit()">
+
+      <!-- Configuration générale -->
+      <mat-card class="config-card">
+        <mat-card-header>
+          <mat-card-title>Configuration Générale</mat-card-title>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <div class="config-row">
+            <mat-form-field appearance="outline" class="duree-field">
+              <mat-label>Durée d'une consultation (minutes)</mat-label>
+              <mat-select formControlName="duree_consultation">
+                <mat-option value="15">15 minutes</mat-option>
+                <mat-option value="20">20 minutes</mat-option>
+                <mat-option value="30">30 minutes</mat-option>
+                <mat-option value="45">45 minutes</mat-option>
+                <mat-option value="60">1 heure</mat-option>
+                <mat-option value="90">1h30</mat-option>
+                <mat-option value="120">2 heures</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="presets-section">
+              <h4>Horaires prédéfinis :</h4>
+              <div class="preset-buttons">
+                <button mat-stroked-button 
+                        type="button" 
+                        (click)="presetHoraires('standard')">
+                  <mat-icon>schedule</mat-icon>
+                  Standard (9h-17h)
+                </button>
+                <button mat-stroked-button 
+                        type="button" 
+                        (click)="presetHoraires('matinal')">
+                  <mat-icon>wb_sunny</mat-icon>
+                  Matinal (8h-16h)
+                </button>
+                <button mat-stroked-button 
+                        type="button" 
+                        (click)="presetHoraires('etendu')">
+                  <mat-icon>access_time</mat-icon>
+                  Étendu (9h-19h)
+                </button>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Horaires par jour -->
+      <mat-card class="horaires-card">
+        <mat-card-header>
+          <mat-card-title>Horaires de Travail</mat-card-title>
+          <mat-card-subtitle>Définissez vos créneaux de disponibilité pour chaque jour</mat-card-subtitle>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <div class="horaires-grid" formArrayName="horaires_travail">
+            <div *ngFor="let jourControl of horairesArray.controls; let i = index" 
+                 [formGroupName]="i" 
+                 class="jour-card"
+                 [class.inactive]="!jourControl.get('active')?.value">
+              
+              <div class="jour-header">
+                <mat-slide-toggle 
+                  formControlName="active"
+                  (change)="onJourToggle(i)"
+                  [color]="'primary'">
+                  <strong>{{ jourControl.get('nom_jour')?.value }}</strong>
+                </mat-slide-toggle>
+              </div>
+
+              <div class="horaires-inputs" *ngIf="jourControl.get('active')?.value">
+                <mat-form-field appearance="outline" class="heure-field">
+                  <mat-label>Début</mat-label>
+                  <mat-select formControlName="debut">
+                    <mat-option *ngFor="let heure of heures" [value]="heure">
+                      {{ heure }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-icon matSuffix>schedule</mat-icon>
+                </mat-form-field>
+
+                <div class="separator">à</div>
+
+                <mat-form-field appearance="outline" class="heure-field">
+                  <mat-label>Fin</mat-label>
+                  <mat-select formControlName="fin">
+                    <mat-option *ngFor="let heure of heures" [value]="heure">
+                      {{ heure }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-icon matSuffix>schedule</mat-icon>
+                </mat-form-field>
+
+                <!-- Validation des horaires -->
+                <div class="validation-error" *ngIf="!validateHoraires(i)">
+                  <mat-icon color="warn">error</mat-icon>
+                  <span>L'heure de fin doit être après le début</span>
+                </div>
+              </div>
+
+              <div class="jour-inactive" *ngIf="!jourControl.get('active')?.value">
+                <mat-icon>block</mat-icon>
+                <span>Jour de repos</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Aperçu des disponibilités -->
+      <mat-card class="apercu-card">
+        <mat-card-header>
+          <mat-card-title>Aperçu de vos Disponibilités</mat-card-title>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <div class="apercu-grid">
+            <div *ngFor="let jourControl of horairesArray.controls" class="apercu-jour">
+              <div class="jour-nom">{{ jourControl.get('nom_jour')?.value }}</div>
+              <div class="jour-horaire" *ngIf="jourControl.get('active')?.value">
+                <mat-chip color="primary" selected>
+                  {{ jourControl.get('debut')?.value }} - {{ jourControl.get('fin')?.value }}
+                </mat-chip>
+              </div>
+              <div class="jour-ferme" *ngIf="!jourControl.get('active')?.value">
+                <mat-chip color="warn" selected>Fermé</mat-chip>
+              </div>
+            </div>
+          </div>
+
+          <div class="consultation-info">
+            <mat-icon>info</mat-icon>
+            <div>
+              <strong>Durée des consultations :</strong> 
+              {{ disponibilitesForm.get('duree_consultation')?.value }} minutes
+              <br>
+              <small>Les créneaux seront générés automatiquement selon cette durée</small>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Actions -->
+      <div class="actions-section">
+        <button mat-button 
+                type="button" 
+                (click)="resetForm()">
+          <mat-icon>refresh</mat-icon>
+          Réinitialiser
+        </button>
+        
+        <button mat-raised-button 
+                color="primary" 
+                type="submit"
+                [disabled]="!disponibilitesForm.valid || isSaving">
+          <mat-icon *ngIf="isSaving">refresh</mat-icon>
+          <span *ngIf="!isSaving">Sauvegarder les Disponibilités</span>
+          <span *ngIf="isSaving">Sauvegarde en cours...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

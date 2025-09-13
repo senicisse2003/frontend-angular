@@ -1,0 +1,299 @@
+<div class="statistiques-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Statistiques Détaillées</h1>
+      <p>Analyses et rapports de la plateforme</p>
+    </div>
+    <div class="header-controls">
+      <mat-form-field appearance="outline" class="periode-select">
+        <mat-label>Période</mat-label>
+        <mat-select [(ngModel)]="selectedPeriode" (selectionChange)="onPeriodeChange()">
+          <mat-option *ngFor="let option of periodeOptions" [value]="option.value">
+            {{ option.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" (click)="exporterStatistiques()">
+        <mat-icon>download</mat-icon>
+        Exporter
+      </button>
+    </div>
+  </div>
+
+  <!-- Métriques principales -->
+  <div class="kpi-grid" *ngIf="!isLoading">
+    <mat-card class="kpi-card users-kpi">
+      <mat-card-content>
+        <div class="kpi-content">
+          <div class="kpi-icon">
+            <mat-icon>people</mat-icon>
+          </div>
+          <div class="kpi-info">
+            <h3>{{ statistiques.utilisateurs?.total || 0 }}</h3>
+            <p>Utilisateurs Total</p>
+            <div class="kpi-trend">
+              <mat-icon class="trend-up">trending_up</mat-icon>
+              <span>+{{ statistiques.utilisateurs?.nouveaux_ce_mois || 0 }} ce mois</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card rdv-kpi">
+      <mat-card-content>
+        <div class="kpi-content">
+          <div class="kpi-icon">
+            <mat-icon>event</mat-icon>
+          </div>
+          <div class="kpi-info">
+            <h3>{{ statistiques.rendez_vous?.total || 0 }}</h3>
+            <p>Rendez-vous Total</p>
+            <div class="kpi-trend">
+              <mat-icon class="trend-up">trending_up</mat-icon>
+              <span>+{{ statistiques.rendez_vous?.ce_mois || 0 }} ce mois</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card revenue-kpi">
+      <mat-card-content>
+        <div class="kpi-content">
+          <div class="kpi-icon">
+            <mat-icon>attach_money</mat-icon>
+          </div>
+          <div class="kpi-info">
+            <h3>{{ (statistiques.paiements?.total_revenus || 0) | number:'1.0-0' }} F</h3>
+            <p>Revenus Total</p>
+            <div class="kpi-trend">
+              <mat-icon class="trend-up">trending_up</mat-icon>
+              <span>+{{ (statistiques.paiements?.revenus_ce_mois || 0) | number:'1.0-0' }} F ce mois</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card conversion-kpi">
+      <mat-card-content>
+        <div class="kpi-content">
+          <div class="kpi-icon">
+            <mat-icon>analytics</mat-icon>
+          </div>
+          <div class="kpi-info">
+            <h3>{{ ((statistiques.paiements?.paiements_en_ligne || 0) / (statistiques.rendez_vous?.total || 1) * 100) | number:'1.1-1' }}%</h3>
+            <p>Taux Paiement En Ligne</p>
+            <div class="kpi-trend">
+              <mat-icon class="trend-up">trending_up</mat-icon>
+              <span>Conversion élevée</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Graphiques -->
+  <div class="charts-section" *ngIf="!isLoading">
+    
+    <!-- Première ligne de graphiques -->
+    <div class="charts-row">
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Répartition des Utilisateurs</mat-card-title>
+          <mat-card-subtitle>Distribution par type de compte</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas baseChart
+                    [data]="utilisateursChartData"
+                    [options]="chartOptions"
+                    type="doughnut">
+            </canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Analyse des Rendez-vous</mat-card-title>
+          <mat-card-subtitle>Statistiques des consultations</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas baseChart
+                    [data]="rdvChartData"
+                    [options]="chartOptions"
+                    type="bar">
+            </canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Graphique des revenus -->
+    <mat-card class="chart-card full-width">
+      <mat-card-header>
+        <mat-card-title>Évolution des Revenus</mat-card-title>
+        <mat-card-subtitle>Revenus mensuels en FCFA</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container large">
+          <canvas baseChart
+                  [data]="revenusChartData"
+                  [options]="lineChartOptions"
+                  type="line">
+          </canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Deuxième ligne de graphiques -->
+    <div class="charts-row">
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Spécialités Populaires</mat-card-title>
+          <mat-card-subtitle>Nombre de médecins par spécialité</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas baseChart
+                    [data]="specialitesChartData"
+                    [options]="chartOptions"
+                    type="polarArea">
+            </canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Performances</mat-card-title>
+          <mat-card-subtitle>Indicateurs clés de performance</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="performance-metrics">
+            <div class="metric-item">
+              <div class="metric-label">Taux de confirmation</div>
+              <div class="metric-value success">
+                {{ ((statistiques.rendez_vous?.confirmes || 0) / (statistiques.rendez_vous?.total || 1) * 100) | number:'1.1-1' }}%
+              </div>
+            </div>
+            
+            <div class="metric-item">
+              <div class="metric-label">Taux d'annulation</div>
+              <div class="metric-value warning">
+                {{ ((statistiques.rendez_vous?.annules || 0) / (statistiques.rendez_vous?.total || 1) * 100) | number:'1.1-1' }}%
+              </div>
+            </div>
+            
+            <div class="metric-item">
+              <div class="metric-label">Revenus par RDV</div>
+              <div class="metric-value primary">
+                {{ ((statistiques.paiements?.total_revenus || 0) / (statistiques.rendez_vous?.confirmes || 1)) | number:'1.0-0' }} F
+              </div>
+            </div>
+            
+            <div class="metric-item">
+              <div class="metric-label">Croissance mensuelle</div>
+              <div class="metric-value success">
+                +{{ ((statistiques.utilisateurs?.nouveaux_ce_mois || 0) / (statistiques.utilisateurs?.total || 1) * 100) | number:'1.1-1' }}%
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Tableaux de données détaillées -->
+  <div class="details-section" *ngIf="!isLoading">
+    <mat-card class="details-card">
+      <mat-card-header>
+        <mat-card-title>Données Détaillées</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-tab-group>
+          
+          <mat-tab label="Utilisateurs">
+            <div class="tab-content">
+              <div class="detail-stats">
+                <div class="stat-detail">
+                  <span class="label">Total des patients :</span>
+                  <span class="value">{{ statistiques.utilisateurs?.patients || 0 }}</span>
+                </div>
+                <div class="stat-detail">
+                  <span class="label">Total des médecins :</span>
+                  <span class="value">{{ statistiques.utilisateurs?.medecins || 0 }}</span>
+                </div>
+                <div class="stat-detail">
+                  <span class="label">Nouveaux ce mois :</span>
+                  <span class="value highlight">+{{ statistiques.utilisateurs?.nouveaux_ce_mois || 0 }}</span>
+                </div>
+                <div class="stat-detail">
+                  <span class="label">Taux de croissance :</span>
+                  <span class="value success">{{ ((statistiques.utilisateurs?.nouveaux_ce_mois || 0) / (statistiques.utilisateurs?.total || 1) * 100) | number:'1.1-1' }}%</span>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+
+          <mat-tab label="Rendez-vous">
+            <div class="tab-content">
+              <div class="detail-stats">
+                <div class="stat-detail">
+                  <span class="label">Total des RDV :</span>
+                  <span class="value">{{ statistiques.rendez_vous?.total || 0 }}</span>
+                </div>
+                <div class="stat-detail">
+                  <span class="label">RDV confirmés :</span>
+                  <span class="value success">{{ statistiques.rendez_vous?.confirmes || 0 }}</span>
+                </div>
+                <div class="stat-detail">
+                  <span class="label">RDV ce mois :</span>
+                  <span class="value highlight">{{ statistiques.rendez_vous?.ce_mois || 0 }}</span>
+                </div>
+                <div class="stat-detail">
+                  <span class="label">RDV annulés :</span>
+                  <span class="value warning">{{ statistiques.rendez_vous?.annules || 0 }}</span>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+
+          <mat-tab label="Revenus">
+            <div class="tab-content">
+              <div class="detail-stats">
+                <div class="stat-detail">
+                  <span class="label">Revenus total :</span>
+                  <span class="value success">{{ (statistiques.paiements?.total_revenus || 0) | number:'1.0-0' }} FCFA</span>
+                </div>
+                <div class="stat-detail">
+                  <span class="label">Revenus ce mois :</span>
+                  <span class="value highlight">{{ (statistiques.paiements?.revenus_ce_mois || 0) | number:'1.0-0' }} FCFA</span>
+                </div>
+                <div class="stat-detail">
+                  <span class="label">Paiements en ligne :</span>
+                  <span class="value">{{ statistiques.paiements?.paiements_en_ligne || 0 }}</span>
+                </div>
+                <div class="stat-detail">
+                  <span class="label">Revenu moyen/RDV :</span>
+                  <span class="value primary">{{ ((statistiques.paiements?.total_revenus || 0) / (statistiques.rendez_vous?.confirmes || 1)) | number:'1.0-0' }} FCFA</span>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Loader -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Chargement des statistiques...</p>
+  </div>
+</div>

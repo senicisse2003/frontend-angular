@@ -1,0 +1,35 @@
+<div class="layout-container">
+  <app-header 
+    title="Espace Patient" 
+    (menuToggle)="toggleSidenav()">
+  </app-header>
+
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav 
+      #drawer 
+      class="sidenav" 
+      [mode]="(isHandset$ | async) ? 'over' : 'side'"
+      [opened]="sidenavOpened"
+      [fixedInViewport]="true"
+      [fixedTopGap]="64">
+      <app-sidebar [isOpen]="sidenavOpened"></app-sidebar>
+    </mat-sidenav>
+    
+    <mat-sidenav-content class="main-content">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+
+  <!-- Chat IA flottant -->
+  <app-chat-ia></app-chat-ia>
+
+  <!-- Bouton d'urgence -->
+  <button mat-fab 
+          class="emergency-fab" 
+          color="warn"
+          title="Numéro d'urgence">
+    <mat-icon>local_hospital</mat-icon>
+  </button>
+</div>

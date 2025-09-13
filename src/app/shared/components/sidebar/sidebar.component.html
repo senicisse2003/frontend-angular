@@ -1,0 +1,50 @@
+<div class="sidebar-container">
+  <!-- Profil utilisateur -->
+  <div class="user-profile" *ngIf="user">
+    <div class="avatar">
+      <div class="avatar-circle">
+        {{ getUserInitials() }}
+      </div>
+    </div>
+    <div class="user-details">
+      <div class="user-name">{{ user.prenom }} {{ user.nom }}</div>
+      <div class="user-role">{{ user.role | titlecase }}</div>
+    </div>
+  </div>
+
+  <!-- Menu principal -->
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-item" 
+           *ngFor="let item of menuItems" 
+           [class.active]="isActiveRoute(item.route)"
+           (click)="navigateTo(item.route)">
+        <div class="nav-content">
+          <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+          <span class="nav-label">{{ item.label }}</span>
+        </div>
+        <div class="active-indicator"></div>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="nav-divider"></div>
+
+    <!-- Section aide -->
+    <div class="nav-section">
+      <div class="nav-item" (click)="showHelp()">
+        <div class="nav-content">
+          <mat-icon class="nav-icon">help_outline</mat-icon>
+          <span class="nav-label">Aide</span>
+        </div>
+      </div>
+      
+      <div class="nav-item" (click)="showContact()">
+        <div class="nav-content">
+          <mat-icon class="nav-icon">contact_support</mat-icon>
+          <span class="nav-label">Contact</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>

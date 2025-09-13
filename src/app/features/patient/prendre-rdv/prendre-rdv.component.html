@@ -1,0 +1,195 @@
+<div class="rdv-container">
+  <div class="page-header">
+    <h1>Prendre Rendez-vous</h1>
+    <p>Planifiez votre consultation</p>
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper-container">
+    <div class="stepper">
+      <div class="step" [class.active]="step >= 1" [class.completed]="step > 1">
+        <div class="step-number">1</div>
+        <div class="step-label">Sélection</div>
+      </div>
+      <div class="step-connector" [class.active]="step > 1"></div>
+      <div class="step" [class.active]="step >= 2" [class.completed]="step > 2">
+        <div class="step-number">2</div>
+        <div class="step-label">Créneaux</div>
+      </div>
+      <div class="step-connector" [class.active]="step > 2"></div>
+      <div class="step" [class.active]="step >= 3">
+        <div class="step-number">3</div>
+        <div class="step-label">Confirmation</div>
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="rdvForm" (ngSubmit)="onSubmit()">
+    
+    <!-- Étape 1: Sélection du médecin et date -->
+    <mat-card class="step-card" *ngIf="step === 1">
+      <mat-card-header>
+        <mat-card-title>Sélection du Médecin et Date</mat-card-title>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <div class="medecin-info" *ngIf="selectedMedecin">
+          <div class="medecin-avatar">
+            <mat-icon>person</mat-icon>
+          </div>
+          <div class="medecin-details">
+            <h3>{{ getMedecinName() }}</h3>
+            <p>{{ selectedMedecin.specialite?.nom }}</p>
+            <div class="medecin-meta">
+              <span class="prix">{{ selectedMedecin.prix_consultation | number:'1.0-0' }} FCFA</span>
+              <span class="cabinet" *ngIf="selectedMedecin.cabinet_nom">{{ selectedMedecin.cabinet_nom }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Choisir une date</mat-label>
+            <input matInput 
+                   [matDatepicker]="picker"
+                   [min]="minDate"
+                   (dateChange)="onDateChange($event.value)"
+                   [value]="selectedDate">
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Motif de consultation (optionnel)</mat-label>
+            <textarea matInput 
+                      formControlName="motif"
+                      rows="3"
+                      placeholder="Décrivez brièvement le motif de votre consultation..."></textarea>
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-raised-button 
+                color="primary" 
+                type="button"
+                (click)="nextStep()"
+                [disabled]="!selectedMedecin">
+          Voir les créneaux disponibles
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Étape 2: Sélection du créneau -->
+    <mat-card class="step-card" *ngIf="step === 2">
+      <mat-card-header>
+        <mat-card-title>Créneaux Disponibles</mat-card-title>
+        <mat-card-subtitle>{{ selectedDate | date:'EEEE d MMMM y':'fr' }}</mat-card-subtitle>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <div class="creneaux-grid" *ngIf="creneauxDisponibles.length > 0">
+          <button *ngFor="let creneau of creneauxDisponibles"
+                  type="button"
+                  mat-raised-button
+                  class="creneau-button"
+                  [class.selected]="rdvForm.get('date_heure')?.value === creneau.datetime"
+                  (click)="selectCreneau(creneau)">
+            {{ creneau.heure }}
+          </button>
+        </div>
+
+        <div class="no-creneaux" *ngIf="creneauxDisponibles.length === 0">
+          <mat-icon>event_busy</mat-icon>
+          <p>Aucun créneau disponible pour cette date</p>
+          <button mat-button color="primary" type="button" (click)="previousStep()">
+            Choisir une autre date
+          </button>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-button type="button" (click)="previousStep()">
+          Retour
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Étape 3: Confirmation et paiement -->
+    <mat-card class="step-card" *ngIf="step === 3">
+      <mat-card-header>
+        <mat-card-title>Confirmation du Rendez-vous</mat-card-title>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <div class="confirmation-details">
+          <div class="detail-section">
+            <h4>Médecin</h4>
+            <p>{{ getMedecinName() }}</p>
+            <p class="specialite">{{ selectedMedecin?.specialite?.nom }}</p>
+          </div>
+
+          <div class="detail-section">
+            <h4>Date et Heure</h4>
+            <p>{{ getSelectedDateTime() }}</p>
+          </div>
+
+          <div class="detail-section" *ngIf="rdvForm.get('motif')?.value">
+            <h4>Motif</h4>
+            <p>{{ rdvForm.get('motif')?.value }}</p>
+          </div>
+
+          <div class="detail-section">
+            <h4>Montant</h4>
+            <p class="montant">{{ selectedMedecin?.prix_consultation | number:'1.0-0' }} FCFA</p>
+          </div>
+        </div>
+
+        <div class="paiement-section">
+          <h4>Mode de paiement</h4>
+          <mat-radio-group formControlName="type_paiement">
+            <mat-radio-button value="au_cabinet">
+              <div class="paiement-option">
+                <mat-icon>store</mat-icon>
+                <div>
+                  <strong>Paiement au cabinet</strong>
+                  <p>Payez directement lors de votre consultation</p>
+                </div>
+              </div>
+            </mat-radio-button>
+            
+            <mat-radio-button value="en_ligne" *ngIf="selectedMedecin?.accepte_paiement_ligne">
+              <div class="paiement-option">
+                <mat-icon>credit_card</mat-icon>
+                <div>
+                  <strong>Paiement en ligne</strong>
+                  <p>Paiement sécurisé par carte bancaire</p>
+                </div>
+              </div>
+            </mat-radio-button>
+          </mat-radio-group>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-button type="button" (click)="previousStep()">
+          Retour
+        </button>
+        <button mat-raised-button 
+                color="primary" 
+                type="submit"
+                [disabled]="!rdvForm.valid || isLoading">
+          <mat-icon *ngIf="isLoading">refresh</mat-icon>
+          <span *ngIf="!isLoading">Confirmer le rendez-vous</span>
+          <span *ngIf="isLoading">Création en cours...</span>
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </form>
+
+  <!-- Loader -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Chargement...</p>
+  </div>
+</div>

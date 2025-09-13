@@ -1,0 +1,306 @@
+.rdv-container {
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.page-header h1 {
+  margin: 0 0 8px 0;
+  color: #333;
+  font-size: 2rem;
+}
+
+.page-header p {
+  margin: 0;
+  color: #666;
+  font-size: 1.1rem;
+}
+
+.stepper-container {
+  margin-bottom: 32px;
+}
+
+.stepper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e0e0e0;
+  color: #999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.step.active .step-number {
+  background: #3f51b5;
+  color: white;
+}
+
+.step.completed .step-number {
+  background: #4caf50;
+  color: white;
+}
+
+.step-label {
+  font-size: 0.9rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.step.active .step-label {
+  color: #3f51b5;
+}
+
+.step-connector {
+  width: 60px;
+  height: 2px;
+  background: #e0e0e0;
+  transition: all 0.3s ease;
+}
+
+.step-connector.active {
+  background: #4caf50;
+}
+
+.step-card {
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.medecin-info {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.medecin-avatar {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.medecin-avatar mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.medecin-details h3 {
+  margin: 0 0 4px 0;
+  color: #333;
+  font-size: 1.3rem;
+}
+
+.medecin-details p {
+  margin: 0 0 8px 0;
+  color: #666;
+}
+
+.medecin-meta {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.prix {
+  background: #e8f5e8;
+  color: #2e7d32;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.cabinet {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.creneaux-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.creneau-button {
+  height: 48px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.creneau-button:hover {
+  background: #3f51b5;
+  color: white;
+}
+
+.creneau-button.selected {
+  background: #4caf50;
+  color: white;
+}
+
+.no-creneaux {
+  text-align: center;
+  padding: 40px 20px;
+  color: #666;
+}
+
+.no-creneaux mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: #ddd;
+  margin-bottom: 16px;
+}
+
+.confirmation-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.detail-section {
+  padding: 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+}
+
+.detail-section h4 {
+  margin: 0 0 8px 0;
+  color: #3f51b5;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.detail-section p {
+  margin: 0;
+  color: #333;
+  font-size: 1rem;
+}
+
+.specialite {
+  color: #666 !important;
+  font-size: 0.9rem !important;
+}
+
+.montant {
+  color: #4caf50 !important;
+  font-weight: 600 !important;
+  font-size: 1.2rem !important;
+}
+
+.paiement-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.paiement-section h4 {
+  margin: 0 0 16px 0;
+  color: #333;
+}
+
+.paiement-section mat-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.paiement-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.paiement-option mat-icon {
+  color: #3f51b5;
+}
+
+.paiement-option div {
+  flex: 1;
+}
+
+.paiement-option strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.paiement-option p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.loading-container p {
+  margin-top: 16px;
+  color: #666;
+}
+
+@media (max-width: 768px) {
+  .rdv-container {
+    padding: 16px;
+  }
+  
+  .medecin-info {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .medecin-meta {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+
+}

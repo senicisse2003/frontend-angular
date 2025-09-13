@@ -1,0 +1,145 @@
+<div class="historique-container">
+  <div class="page-header">
+    <h1>Mon Historique</h1>
+    <p>Retrouvez tous vos rendez-vous</p>
+  </div>
+
+  <!-- Filtres -->
+  <mat-card class="filters-card">
+    <div class="filters-row">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Rechercher</mat-label>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Médecin, spécialité...">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Filtrer par statut</mat-label>
+        <mat-select [(ngModel)]="selectedStatut" (selectionChange)="filterByStatut()">
+          <mat-option *ngFor="let option of statutOptions" [value]="option.value">
+            {{ option.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </mat-card>
+
+  <!-- Tableau des RDV -->
+  <mat-card class="table-card">
+    <div class="loading-container" *ngIf="isLoading">
+      <mat-spinner></mat-spinner>
+      <p>Chargement de votre historique...</p>
+    </div>
+
+    <div class="table-container" *ngIf="!isLoading">
+      <table mat-table [dataSource]="dataSource" matSort class="historique-table">
+        
+        <!-- Colonne Date/Heure -->
+        <ng-container matColumnDef="date_heure">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Date & Heure</th>
+          <td mat-cell *matCellDef="let rdv">
+            <div class="date-cell">
+              <div class="date">{{ rdv.date_heure | date:'dd/MM/yyyy' }}</div>
+              <div class="time">{{ rdv.date_heure | date:'HH:mm' }}</div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Médecin -->
+        <ng-container matColumnDef="medecin">
+          <th mat-header-cell *matHeaderCellDef>Médecin</th>
+          <td mat-cell *matCellDef="let rdv">
+            <div class="medecin-cell">
+              <div class="medecin-name">{{ getMedecinName(rdv) }}</div>
+              <div class="cabinet" *ngIf="rdv.medecin?.cabinet_nom">
+                {{ rdv.medecin.cabinet_nom }}
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Spécialité -->
+        <ng-container matColumnDef="specialite">
+          <th mat-header-cell *matHeaderCellDef>Spécialité</th>
+          <td mat-cell *matCellDef="let rdv">
+            {{ rdv.medecin?.specialite?.nom }}
+          </td>
+        </ng-container>
+
+        <!-- Colonne Motif -->
+        <ng-container matColumnDef="motif">
+          <th mat-header-cell *matHeaderCellDef>Motif</th>
+          <td mat-cell *matCellDef="let rdv">
+            {{ rdv.motif || 'Consultation générale' }}
+          </td>
+        </ng-container>
+
+        <!-- Colonne Montant -->
+        <ng-container matColumnDef="montant">
+          <th mat-header-cell *matHeaderCellDef>Montant</th>
+          <td mat-cell *matCellDef="let rdv">
+            <div class="montant-cell">
+              <span class="montant">{{ rdv.montant | number:'1.0-0' }} F</span>
+              <span class="paiement-type">{{ rdv.type_paiement === 'en_ligne' ? 'En ligne' : 'Au cabinet' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Statut -->
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let rdv">
+            <span class="status-badge" [ngClass]="getStatutBadgeClass(rdv.statut)">
+              {{ rdv.statut | titlecase }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let rdv">
+            <div class="actions-cell">
+              <button mat-icon-button 
+                      color="primary"
+                      *ngIf="canDownloadJustificatif(rdv)"
+                      (click)="telechargerJustificatif(rdv)"
+                      title="Télécharger le justificatif">
+                <mat-icon>download</mat-icon>
+              </button>
+              
+              <button mat-icon-button 
+                      color="warn"
+                      *ngIf="canCancel(rdv)"
+                      (click)="annulerRdv(rdv)"
+                      title="Annuler le RDV">
+                <mat-icon>cancel</mat-icon>
+              </button>
+              
+              <button mat-icon-button 
+                      color="accent"
+                      title="Voir détails">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      <!-- Message si aucun RDV -->
+      <div class="no-data" *ngIf="dataSource.data.length === 0">
+        <mat-icon>event_busy</mat-icon>
+        <h3>Aucun rendez-vous trouvé</h3>
+        <p>Vous n'avez pas encore pris de rendez-vous ou aucun résultat ne correspond à vos critères.</p>
+        <button mat-raised-button color="primary" routerLink="/patient/search-medecin">
+          Prendre un rendez-vous
+        </button>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+    </div>
+  </mat-card>
+</div>
